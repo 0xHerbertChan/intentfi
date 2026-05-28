@@ -1,6 +1,9 @@
 import axios from 'axios';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 
+const PROXY_URL = process.env.https_proxy || process.env.http_proxy || null;
+const httpsAgent = PROXY_URL ? new HttpsProxyAgent(PROXY_URL) : undefined;
+
 const SYSTEM_PROMPT = `You are an on-chain intent parser for the Mantle network.
 Parse the user's natural language input into a structured JSON action.
 
@@ -14,8 +17,8 @@ Supported actions:
 Respond ONLY with valid JSON, no explanation. Format:
 {
   "action": "transfer" | "swap" | "stake" | "balance" | "unknown",
-  "fromToken": "MNT" | "USDT" | "USDC" | null,
-  "toToken": "MNT" | "USDT" | "USDC" | null,
+  "fromToken": "MNT" | "WMNT" | "USDT" | "USDC" | null,
+  "toToken": "MNT" | "WMNT" | "USDT" | "USDC" | null,
   "amount": number | null,
   "toAddress": "0x..." | null,
   "summary": "human readable summary of what will happen"
@@ -40,7 +43,7 @@ export async function parseIntent(message) {
         'User-Agent': 'curl/7.88.1',
       },
       proxy: false,
-      httpsAgent: new HttpsProxyAgent('http://127.0.0.1:7890'),
+      ...(httpsAgent ? { httpsAgent } : {}),
     }
   );
 

@@ -1,4 +1,5 @@
 import type { Activity } from '../App'
+import ConfirmTxCard from './ConfirmTxCard'
 
 const ACTION_ICON: Record<string, string> = {
   transfer: '↗',
@@ -8,17 +9,14 @@ const ACTION_ICON: Record<string, string> = {
   unknown: '?',
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  success: '#22c55e',
-  parsed: '#3b82f6',
-  ready_to_sign: '#f59e0b',
-  unsupported: '#6b7280',
-  error: '#ef4444',
+
+type Props = {
+  activities: Activity[]
+  onTxConfirmed: (id: string, txHash: string, finalStatus: 'confirmed' | 'failed') => void
+  onTxCancelled: (id: string) => void
 }
 
-type Props = { activities: Activity[] }
-
-export default function ActivityFeed({ activities }: Props) {
+export default function ActivityFeed({ activities, onTxConfirmed, onTxCancelled }: Props) {
   if (activities.length === 0) return null
 
   return (
@@ -29,14 +27,36 @@ export default function ActivityFeed({ activities }: Props) {
           <div className="activity-header">
             <span className="action-icon">{ACTION_ICON[a.intent?.action] ?? '?'}</span>
             <span className="activity-input">"{a.input}"</span>
-            <span
-              className="activity-status"
-              style={{ color: STATUS_COLOR[a.status] ?? '#6b7280' }}
-            >
+            <span className={`status-badge status-${a.status}`}>
+              {a.status === 'pending' && <span className="spinner" />}
               {a.status}
             </span>
           </div>
           <p className="activity-summary">{a.intent?.summary}</p>
+
+          {a.status === 'ready_to_sign' && a.tx && (
+            <ConfirmTxCard
+              activity={a}
+              onConfirm={onTxConfirmed}
+              onCancel={onTxCancelled}
+            />
+          )}
+
+          {a.status === 'pending' && (
+            <p className="pending-label">Transaction pending...</p>
+          )}
+
+          {a.txHash && (
+            <a
+              className="tx-link"
+              href={`https://explorer.sepolia.mantle.xyz/tx/${a.txHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {a.txHash.slice(0, 10)}...{a.txHash.slice(-8)}
+            </a>
+          )}
+
           {a.data && (
             <div className="activity-data">
               {Object.entries(a.data).map(([k, v]) => (

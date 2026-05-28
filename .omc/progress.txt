@@ -1,0 +1,23 @@
+# IntentFi - Ralph Progress Log
+
+## Session Start: 2026-05-28
+
+### Current State
+- Balance query: WORKING
+- Transfer: backend returns ready_to_sign but frontend doesn't sign
+- Swap: not implemented
+- UI: basic, functional
+- Deployment: localhost only
+
+### Key Technical Notes
+- Proxy: http://127.0.0.1:7890 required for Groq API (China IP blocked)
+- Use axios with httpsAgent: new HttpsProxyAgent for all external API calls
+- Mantle Sepolia RPC: https://rpc.sepolia.mantle.xyz (Chain ID: 5003)
+- Wallet address: 0xDA35ea1514Dbb871E3f4dc1807810994E147C2af
+- WMNT on Mantle Sepolia: 0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8
+- Backend port: 3001, Frontend port: 5173
+- wagmi v2 + rainbowkit v2 installed in frontend
+- viem v2 in both frontend and backend
+
+### Completed Stories
+(none yet)

@@ -1,0 +1,70 @@
+{
+  "project": "IntentFi - AI Wallet Agent on Mantle",
+  "goal": "Win prizes in Turing Test Hackathon 2026 (Agentic Wallets & Economy track)",
+  "targetPrizes": ["Agentic Wallets & Economy track: $8,500", "Best UI/UX: $3,000", "Finalist: $1,000"],
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Frontend MetaMask transaction signing for Transfer",
+      "description": "When backend returns ready_to_sign, frontend uses wagmi sendTransaction to prompt MetaMask and execute real on-chain MNT transfer",
+      "passes": true,
+      "acceptanceCriteria": [
+        "App.tsx handles status='ready_to_sign' by calling wagmi's useSendTransaction hook",
+        "User sees a confirmation button before signing",
+        "After MetaMask confirmation, tx hash is shown in ActivityFeed",
+        "Activity card shows 'pending' then 'confirmed' status with explorer link",
+        "Error from MetaMask (rejected) is handled gracefully and shown in UI"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Transaction status tracking",
+      "description": "Track pending/confirmed/failed state for submitted transactions using wagmi useWaitForTransactionReceipt",
+      "passes": true,
+      "acceptanceCriteria": [
+        "ActivityFeed shows spinner for pending transactions",
+        "Activity card updates from 'pending' to 'confirmed' when tx is mined",
+        "Confirmed activity card shows clickable tx hash link to https://explorer.sepolia.mantle.xyz/tx/{hash}",
+        "Activity card shows 'failed' with error if tx reverts"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Swap intent via Mantle DEX",
+      "description": "Implement MNT/WMNT wrap/unwrap as swap demo using Mantle's WMNT contract, which is the most reliable swap on testnet",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Backend intent parser recognizes swap intents like 'swap 1 MNT to WMNT'",
+        "Backend returns ready_to_sign with correct WMNT contract calldata for wrap/unwrap",
+        "Frontend handles swap signing the same way as transfer",
+        "WMNT contract address for Mantle Sepolia is correctly used (0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8)"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "UI/UX polish for Best UI/UX prize",
+      "description": "Elevate the UI to compete for Best UI/UX $3K prize - smooth animations, better visual hierarchy, transaction preview card",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Intent parsing shows a loading skeleton/pulse animation while AI processes",
+        "Parsed intent shows a 'preview card' before user confirms: action icon, from/to tokens, amount, estimated fee",
+        "ActivityFeed cards have smooth slide-in animation when added",
+        "Color-coded status badges: green=success, yellow=pending, red=failed, blue=parsed",
+        "Mobile responsive: works on 375px viewport width",
+        "Empty state shows example prompts that are clickable"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Deploy to public URL",
+      "description": "Deploy frontend to Vercel and backend to a public host so evaluators can test without running locally",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Frontend deployed and accessible at a public HTTPS URL",
+        "Backend deployed and frontend points to production backend URL",
+        "README updated with live demo URL",
+        "DoraHacks BUIDL updated with live demo link"
+      ]
+    }
+  ]
+}

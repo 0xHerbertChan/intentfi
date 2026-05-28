@@ -48,6 +48,13 @@ export default function IntentInput({ onSubmit, loading, disabled }: Props) {
           {loading ? '⏳' : '→'}
         </button>
       </div>
+      {loading && (
+        <div className="intent-skeleton">
+          <div className="skeleton" style={{ height: '14px', width: '60%' }} />
+          <div className="skeleton" style={{ height: '14px', width: '80%' }} />
+          <div className="skeleton" style={{ height: '14px', width: '45%' }} />
+        </div>
+      )}
       <div className="intent-examples">
         {EXAMPLES.map(ex => (
           <button

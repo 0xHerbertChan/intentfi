@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, parseEther, formatEther } from 'viem';
+import { createPublicClient, createWalletClient, http, parseEther, formatEther, encodeFunctionData } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
 // Mantle Sepolia testnet config
@@ -16,6 +16,12 @@ const mantleSepolia = {
   },
   testnet: true,
 };
+
+const WMNT_ADDRESS = '0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8';
+const WMNT_ABI = [
+  { name: 'deposit', type: 'function', stateMutability: 'payable', inputs: [], outputs: [] },
+  { name: 'withdraw', type: 'function', stateMutability: 'nonpayable', inputs: [{ name: 'wad', type: 'uint256' }], outputs: [] },
+];
 
 const publicClient = createPublicClient({
   chain: mantleSepolia,
@@ -50,6 +56,41 @@ export async function executeAction(intent, walletAddress) {
         chainId: 5003,
       },
       message: `Ready to send ${intent.amount} MNT to ${intent.toAddress}`,
+    };
+  }
+
+  // Swap: MNT → WMNT (wrap)
+  if (intent.action === 'swap' && intent.fromToken === 'MNT' && intent.toToken === 'WMNT' && intent.amount) {
+    return {
+      intent,
+      status: 'ready_to_sign',
+      tx: {
+        to: WMNT_ADDRESS,
+        value: parseEther(String(intent.amount)).toString(),
+        data: '0xd0e30db0',
+        chainId: 5003,
+      },
+      message: `Ready to wrap ${intent.amount} MNT → WMNT`,
+    };
+  }
+
+  // Swap: WMNT → MNT (unwrap)
+  if (intent.action === 'swap' && intent.fromToken === 'WMNT' && intent.toToken === 'MNT' && intent.amount) {
+    const data = encodeFunctionData({
+      abi: WMNT_ABI,
+      functionName: 'withdraw',
+      args: [parseEther(String(intent.amount))],
+    });
+    return {
+      intent,
+      status: 'ready_to_sign',
+      tx: {
+        to: WMNT_ADDRESS,
+        value: '0',
+        data,
+        chainId: 5003,
+      },
+      message: `Ready to unwrap ${intent.amount} WMNT → MNT`,
     };
   }
 
